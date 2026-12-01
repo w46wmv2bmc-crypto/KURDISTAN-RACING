@@ -1,0 +1,189 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KURDISTAN RACING</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#050807;color:#e5c46a;font-family:Arial;overflow:hidden}
+#game{width:100vw;height:100vh;display:block}
+.panel{position:absolute;top:20px;left:0;width:100%;text-align:center;pointer-events:none}
+h1{font-size:27px;letter-spacing:3px;text-shadow:0 0 15px #c9a64b;margin:0}
+.sub{font-size:11px;letter-spacing:4px;color:#fff;margin-top:7px}
+.controls{position:absolute;bottom:25px;left:0;width:100%;text-align:center}
+button{background:#c9a64b;color:#101510;border:1px solid #f5d77c;padding:14px 35px;border-radius:30px;font-weight:bold;font-size:15px}
+.info{position:absolute;bottom:95px;width:100%;text-align:center;font-size:12px;color:#fff}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div class="panel">
+<h1>KURDISTAN RACING</h1>
+<div class="sub">THE LEGEND STARTS HERE</div>
+</div>
+<div class="info">ERBIL • KURDISTAN</div>
+<div class="controls">
+<button onclick="startGame()">START RACE</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x07130f);
+scene.fog=new THREE.Fog(0x07130f,25,100);
+
+const camera=new THREE.PerspectiveCamera(55,innerWidth/innerHeight,.1,200);
+camera.position.set(7,6,11);
+camera.lookAt(0,1,0);
+
+const renderer=new THREE.WebGLRenderer({
+canvas:document.getElementById("game"),
+antialias:true
+});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.shadowMap.enabled=true;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x263329,2));
+const light=new THREE.DirectionalLight(0xffe3a0,3);
+light.position.set(5,10,8);
+light.castShadow=true;
+scene.add(light);
+
+function material(color,metal=0,rough=.5){
+return new THREE.MeshStandardMaterial({
+color,metalness:metal,roughness:rough
+});
+}
+
+const gold=material(0xc9a64b,.8,.25);
+const black=material(0x090d0c,.65,.25);
+const glass=material(0x102d30,.6,.15);
+const roadmat=material(0x202523,.1,.85);
+
+const ground=new THREE.Mesh(
+new THREE.PlaneGeometry(200,200),
+material(0x102019)
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-.12;
+scene.add(ground);
+
+const road=new THREE.Mesh(
+new THREE.PlaneGeometry(12,120),
+roadmat
+);
+road.rotation.x=-Math.PI/2;
+road.position.y=0;
+scene.add(road);
+
+for(let z=-55;z<55;z+=8){
+const line=new THREE.Mesh(
+new THREE.BoxGeometry(.12,.025,3),
+gold
+);
+line.position.set(0,.03,z);
+scene.add(line);
+}
+
+const car=new THREE.Group();
+scene.add(car);
+
+function block(parent,w,h,d,x,y,z,mat){
+const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);
+m.position.set(x,y,z);
+m.castShadow=true;
+m.receiveShadow=true;
+parent.add(m);
+return m;
+}
+
+// Car body
+block(car,2.2,.55,4.5,0,.85,0,black);
+block(car,2,.35,3.8,0,1.22,0,black);
+
+// Roof and windows
+block(car,1.65,.85,2.15,0,1.75,-.15,glass);
+block(car,1.72,.09,2.3,0,2.19,-.15,gold);
+
+// Gold trim
+block(car,2.23,.07,4.25,0,.64,0,gold);
+block(car,2.25,.08,.12,0,1.12,2.2,gold);
+block(car,2.25,.08,.12,0,1.12,-2.2,gold);
+
+// Wheels
+for(const x of [-1.12,1.12]){
+for(const z of [-1.4,1.4]){
+const wheel=new THREE.Mesh(
+new THREE.CylinderGeometry(.48,.48,.25,32),
+material(0x080808,.1,.8)
+);
+wheel.rotation.z=Math.PI/2;
+wheel.position.set(x,.52,z);
+car.add(wheel);
+
+const rim=new THREE.Mesh(
+new THREE.CylinderGeometry(.25,.25,.27,32),
+gold
+);
+rim.rotation.z=Math.PI/2;
+rim.position.set(x,.52,z);
+car.add(rim);
+
+const hub=new THREE.Mesh(
+new THREE.CylinderGeometry(.09,.09,.29,20),
+black
+);
+hub.rotation.z=Math.PI/2;
+hub.position.set(x,.52,z);
+car.add(hub);
+}
+}
+
+// Headlights
+for(const x of [-.72,.72]){
+const lamp=new THREE.Mesh(
+new THREE.BoxGeometry(.5,.16,.08),
+material(0xffe9ae,.3,.15)
+);
+lamp.position.set(x,1.02,2.27);
+car.add(lamp);
+}
+
+// Background buildings
+for(let i=0;i<18;i++){
+const side=i%2===0?-1:1;
+const h=2+Math.random()*7;
+const b=block(scene,2,h,3,side*(8+Math.random()*5),h/2,-45+i*5,
+material(0x17251e));
+}
+car.position.set(0,0,1);
+
+let moving=false;
+function startGame(){moving=!moving;
+document.querySelector("button").textContent=
+moving?"PAUSE RACE":"START RACE";
+}
+
+let t=0;
+function animate(){
+requestAnimationFrame(animate);
+t+=.01;
+if(moving){
+car.position.z=-Math.sin(t)*1.5;
+car.rotation.y=Math.sin(t)*.08;
+}
+renderer.render(scene,camera);
+}
+animate();
+
+addEventListener("resize",()=>{
+camera.aspect=innerWidth/innerHeight;
+camera.updateProjectionMatrix();
+renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
