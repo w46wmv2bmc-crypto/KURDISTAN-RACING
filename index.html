@@ -192,11 +192,18 @@ document.getElementById('clans').onclick=()=>{
  `);
 };
 
+
 document.getElementById('world').onclick=()=>{
- openPanel('جیهانی یاری',`
- <p>KURDISTAN RACING</p>
+ openPanel('جیهان و قیبلەنما',`
+ <p>🌍 KURDISTAN RACING</p>
+ <p>بەشی جیهانی یاری</p>
+
+ <button class="primary" onclick="openPanel('قیبلەنما', '<p>🕋 ئاراستەی قیبڵە</p><p id=qiblaStatus>چاوەڕێی شوێنی GPS...</p><p>بۆ دیاریکردنی ئاراستەی قیبڵە، مۆڵەتی شوێن پێویستە.</p>')">🕋 قیبلەنما</button>
+
+ <button onclick="openPanel('شوێنەکانی سیباق','<p>شوێنەکانی سیباق لە هەنگاوی داهاتوودا زیاد دەکرێن.</p>')">شوێنەکانی سیباق</button>
  `);
 };
+
 
 document.getElementById('rank').onclick=()=>{
  openPanel('ڕیزبەندی',`
