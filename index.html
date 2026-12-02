@@ -94,8 +94,9 @@ body{
 <body>
 
 <div id="stage">
- <img src="menu-bg.webp" alt="KURDISTAN RACING main menu">
-
+ <img src="./menu-bg.png"
+     alt="KURDISTAN RACING main menu"
+     onerror="this.style.display='none';console.error('Menu image not found')">
  <button class="hotspot" id="start" aria-label="دەستپێکردنی یاری"></button>
  <button class="hotspot" id="garage" aria-label="گەراج"></button>
  <button class="hotspot" id="repair" aria-label="چاککردنەوە"></button>
