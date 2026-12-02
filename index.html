@@ -460,5 +460,319 @@ content.addEventListener('click', (event) => {
   }
 });
 </script>
+ 
+<style>
+#kr-drive{
+  display:none;
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#050807;
+  color:#e8c66b;
+  font-family:Arial,sans-serif;
+}
+#kr-drive canvas{
+  width:100%;
+  height:100%;
+  display:block;
+}
+#kr-hud{
+  position:absolute;
+  inset:12px;
+  pointer-events:none;
+}
+#kr-speed{
+  position:absolute;
+  top:15px;
+  left:15px;
+  background:#07130fdd;
+  border:1px solid #c9a64b;
+  padding:12px;
+  border-radius:12px;
+  font-size:20px;
+}
+#kr-controls{
+  position:absolute;
+  bottom:22px;
+  left:0;
+  right:0;
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  pointer-events:auto;
+}
+.kr-group{display:flex;gap:9px}
+.kr-btn{
+  background:#101b16dd;
+  color:#e8c66b;
+  border:1px solid #c9a64b;
+  border-radius:15px;
+  min-width:58px;
+  min-height:58px;
+  font-size:20px;
+  font-weight:bold;
+  touch-action:none;
+}
+#kr-camera{
+  position:absolute;
+  top:15px;
+  right:15px;
+  pointer-events:auto;
+}
+#kr-close{
+  position:absolute;
+  top:75px;
+  right:15px;
+  pointer-events:auto;
+}
+#kr-motion{
+  position:absolute;
+  top:75px;
+  left:15px;
+  pointer-events:auto;
+  font-size:12px;
+}
+#kr-loading{
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  background:#050807;
+  color:#e8c66b;
+}
+</style>
+
+<button onclick="document.getElementById('kr-drive').style.display='block';window.startKRDrive?.()"
+style="position:fixed;bottom:15px;left:15px;z-index:9998;background:#c9a64b;color:#080807;padding:13px;border:0;border-radius:12px;font-weight:bold">
+🏁 تاقیکردنەوەی ئۆتۆمبێل 3D
+</button>
+
+<div id="kr-drive">
+  <div id="kr-loading">KURDISTAN RACING<br>Loading 3D...</div>
+  <div id="kr-hud">
+    <div id="kr-speed">0 KM/H<br><small>RPM 800</small></div>
+    <button class="kr-btn" id="kr-camera">کامێرا</button>
+    <button class="kr-btn" id="kr-close" onclick="document.getElementById('kr-drive').style.display='none'">✕</button>
+    <button class="kr-btn" id="kr-motion">جوڵەی مۆبایل</button>
+    <div id="kr-controls">
+      <div class="kr-group">
+        <button class="kr-btn" id="kr-left">◀</button>
+        <button class="kr-btn" id="kr-right">▶</button>
+      </div>
+      <div class="kr-group">
+        <button class="kr-btn" id="kr-brake">بریک</button>
+        <button class="kr-btn" id="kr-gas">گاز</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from
+'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+
+const root=document.getElementById('kr-drive');
+const loading=document.getElementById('kr-loading');
+
+let scene,camera,renderer,car;
+let speed=0,steer=0,cameraMode=0;
+let gas=false,brake=false,left=false,right=false;
+let ready=false,raf=0;
+
+window.startKRDrive=()=>{
+ if(ready){
+   root.style.display='block';
+   return;
+ }
+ ready=true;
+
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x8195a2);
+ scene.fog=new THREE.Fog(0x8195a2,35,150);
+
+ camera=new THREE.PerspectiveCamera(
+   65,innerWidth/innerHeight,0.1,300
+ );
+
+ renderer=new THREE.WebGLRenderer({antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+ renderer.setSize(innerWidth,innerHeight);
+ renderer.shadowMap.enabled=true;
+ renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ root.insertBefore(renderer.domElement,root.firstChild);
+
+ scene.add(new THREE.HemisphereLight(0xffffff,0x35412e,2));
+
+ const sun=new THREE.DirectionalLight(0xffffff,3);
+ sun.position.set(-5,12,8);
+ sun.castShadow=true;
+ scene.add(sun);
+
+ const road=new THREE.Mesh(
+  new THREE.PlaneGeometry(18,300),
+  new THREE.MeshStandardMaterial({color:0x292d2c,roughness:0.9})
+ );
+ road.rotation.x=-Math.PI/2;
+ road.position.z=-90;
+ road.receiveShadow=true;
+ scene.add(road);
+
+ const ground=new THREE.Mesh(
+  new THREE.PlaneGeometry(300,300),
+  new THREE.MeshStandardMaterial({color:0x4b5942})
+ );
+ ground.rotation.x=-Math.PI/2;
+ ground.position.y=-0.08;
+ ground.position.z=-90;
+ scene.add(ground);
+
+ for(let z=5;z>-250;z-=12){
+  const line=new THREE.Mesh(
+   new THREE.BoxGeometry(.18,.025,5),
+   new THREE.MeshBasicMaterial({color:0xe5e1cf})
+  );
+  line.position.set(0,.02,z);
+  scene.add(line);
+ }
+
+ car=new THREE.Group();
+
+ function part(w,h,d,color,x,y,z){
+  const mesh=new THREE.Mesh(
+   new THREE.BoxGeometry(w,h,d),
+   new THREE.MeshStandardMaterial({color,metalness:.55,roughness:.35})
+  );
+  mesh.position.set(x,y,z);
+  mesh.castShadow=true;
+  car.add(mesh);
+  return mesh;
+ }
+
+ part(2.05,.55,4,0x080b0a,0,.8,0);
+ part(1.65,.65,1.8,0x101b19,0,1.35,-.25);
+ part(1.9,.12,1.7,0x080b0a,0,1.03,1.1);
+
+ const glass=new THREE.MeshStandardMaterial({
+  color:0x263d43,metalness:.5,roughness:.15
+ });
+ const windshield=new THREE.Mesh(
+  new THREE.BoxGeometry(1.48,.48,.06),glass
+ );
+ windshield.position.set(0,1.48,.65);
+ windshield.rotation.x=-.22;
+ car.add(windshield);
+
+ const gold=new THREE.MeshStandardMaterial({
+  color:0xc9a64b,metalness:.85,roughness:.2
+ });
+
+ const wheels=[];
+ for(const x of [-1.05,1.05]){
+  for(const z of [-1.25,1.25]){
+   const wheel=new THREE.Mesh(
+    new THREE.CylinderGeometry(.39,.39,.22,24),
+    new THREE.MeshStandardMaterial({color:0x090909})
+   );
+   wheel.rotation.z=Math.PI/2;
+   wheel.position.set(x,.45,z);
+   wheel.castShadow=true;
+   car.add(wheel);
+   wheels.push(wheel);
+
+   const rim=new THREE.Mesh(
+    new THREE.CylinderGeometry(.2,.2,.235,16),
+    gold
+   );
+   rim.rotation.z=Math.PI/2;
+   rim.position.copy(wheel.position);
+   car.add(rim);
+  }
+ }
+
+ const headMat=new THREE.MeshBasicMaterial({color:0xffedbd});
+ part(.48,.16,.08,0xffedbd,-.62,.85,-2.02);
+ part(.48,.16,.08,0xffedbd,.62,.85,-2.02);
+
+ scene.add(car);
+ car.position.set(0,0,3);
+
+ function hold(id,callback){
+  const el=document.getElementById(id);
+  el.addEventListener('pointerdown',e=>{
+   e.preventDefault();callback(true);
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(type=>
+   el.addEventListener(type,()=>callback(false))
+  );
+ }
+
+ hold('kr-gas',v=>gas=v);
+ hold('kr-brake',v=>brake=v);
+ hold('kr-left',v=>left=v);
+ hold('kr-right',v=>right=v);
+
+ document.getElementById('kr-camera').onclick=()=>{
+  cameraMode=1-cameraMode;
+ };
+
+ document.getElementById('kr-motion').onclick=async()=>{
+  if(typeof DeviceOrientationEvent!=='undefined' &&
+     typeof DeviceOrientationEvent.requestPermission==='function'){
+   const result=await DeviceOrientationEvent.requestPermission();
+   if(result!=='granted')return;
+  }
+  window.addEventListener('deviceorientation',e=>{
+   if(e.gamma!==null)steer=THREE.MathUtils.clamp(e.gamma/35,-1,1);
+  });
+ };
+
+ function animate(){
+  raf=requestAnimationFrame(animate);
+
+  if(gas)speed=Math.min(speed+.55,220);
+  else speed=Math.max(speed-.12,0);
+  if(brake)speed=Math.max(speed-1.8,0);
+
+  let direction=(right?1:0)-(left?1:0);
+  if(left||right)steer=direction;
+  else steer*=.94;
+
+  car.rotation.y=-steer*.22;
+  car.position.x=THREE.MathUtils.clamp(
+   car.position.x+steer*speed*.0009,-5,5
+  );
+
+  wheels.forEach(w=>w.rotation.x-=speed*.003);
+
+  if(cameraMode===0){
+   camera.position.lerp(
+    new THREE.Vector3(car.position.x,4.2,9),
+    .09
+   );
+   camera.lookAt(car.position.x,1,-5);
+  }else{
+   camera.position.set(car.position.x,1.65,2.1);
+   camera.rotation.set(0,0,0);
+   camera.lookAt(car.position.x,1.4,-15);
+  }
+
+  document.getElementById('kr-speed').innerHTML=
+   Math.round(speed)+' KM/H<br><small>RPM '+
+   Math.round(800+speed*35)+'</small>';
+
+  renderer.render(scene,camera);
+ }
+
+ loading.style.display='none';
+ animate();
+
+ window.addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+ });
+};
+</script>
+
 </body>
 </html>
