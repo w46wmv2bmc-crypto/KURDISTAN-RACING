@@ -1,33 +1,533 @@
 
-using UnityEngine;
-using System.Collections.Generic;
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080807">
+<title>KURDISTAN RACING</title>
 
-public class RaceRoom : MonoBehaviour
-{
-    public const int MaxPlayers = 4;
-
-    private readonly List<string> players = new();
-
-    public bool JoinRoom(string playerId)
-    {
-        if (players.Contains(playerId))
-            return false;
-
-        if (players.Count >= MaxPlayers)
-            return false;
-
-        players.Add(playerId);
-        return true;
-    }
-
-    public bool IsFull()
-    {
-        return players.Count == MaxPlayers;
-    }
-
-    public void LeaveRoom(string playerId)
-    {
-        players.Remove(playerId);
-    }
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
+
+body {
+  background: #080807;
+  color: #f5e6bd;
+  font-family: Tahoma, Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  padding: 25px 15px;
+  text-align: center;
+  border-bottom: 1px solid #8d702d;
+  background: linear-gradient(180deg,#19160e,#080807);
+}
+
+.logo {
+  font-size: 27px;
+  font-weight: bold;
+  color: #d7b454;
+  letter-spacing: 2px;
+}
+
+.subtitle {
+  color: #a99a75;
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.container {
+  max-width: 650px;
+  margin: auto;
+  padding: 18px;
+}
+
+.hero {
+  height: 190px;
+  border: 1px solid #9b7830;
+  border-radius: 16px;
+  background:
+    linear-gradient(0deg,rgba(0,0,0,.9),rgba(0,0,0,.1)),
+    url("https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=1000")
+    center/cover;
+  display: flex;
+  align-items: end;
+  padding: 20px;
+  margin-bottom: 22px;
+}
+
+.hero h2 {
+  color: #e7c46b;
+  font-size: 23px;
+}
+
+.section-title {
+  color: #d9b65b;
+  margin: 22px 0 13px;
+  font-size: 17px;
+}
+
+.menu {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.menu button {
+  min-height: 105px;
+  background: linear-gradient(145deg,#211c10,#11110e);
+  border: 1px solid #80652d;
+  border-radius: 13px;
+  color: #f5e6bd;
+  font-size: 15px;
+  cursor: pointer;
+  padding: 12px;
+}
+
+.menu button:active,
+.action:active {
+  transform: scale(.97);
+}
+
+.menu .emoji {
+  display: block;
+  font-size: 27px;
+  margin-bottom: 9px;
+}
+
+.card {
+  background: #12120f;
+  border: 1px solid #655126;
+  border-radius: 14px;
+  padding: 16px;
+  margin-top: 15px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.action {
+  width: 100%;
+  padding: 15px;
+  margin-top: 12px;
+  border: 1px solid #c4a04a;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#b38b34,#76551b);
+  color: #080807;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.secondary {
+  background: #1a1915;
+  color: #e8ce8a;
+  border: 1px solid #80652d;
+}
+
+.back {
+  background: none;
+  border: none;
+  color: #d9b65b;
+  font-size: 15px;
+  cursor: pointer;
+  margin-bottom: 18px;
+}
+
+.player {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #1b1a15;
+  padding: 13px;
+  border-radius: 9px;
+  margin-top: 9px;
+  border: 1px solid #39301b;
+}
+
+.status {
+  color: #c6a34c;
+  font-size: 12px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  margin-top: 12px;
+  background: #080807;
+  border: 1px solid #80652d;
+  color: white;
+  border-radius: 9px;
+  font-size: 16px;
+}
+
+#message {
+  color: #e3c46e;
+  text-align: center;
+  margin-top: 14px;
+  line-height: 1.8;
+}
+
+.timer {
+  text-align: center;
+  font-size: 65px;
+  color: #e4bd5b;
+  margin: 30px 0;
+  font-weight: bold;
+}
+
+footer {
+  text-align: center;
+  padding: 25px;
+  color: #776a4d;
+  font-size: 11px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">KURDISTAN RACING</div>
+  <div class="subtitle">ULTIMATE ONLINE RACING</div>
+</header>
+
+<main class="container">
+
+<!-- HOME -->
+<section id="home">
+
+  <div class="hero">
+    <h2>ئامادەی سیباقیت؟ 🏁</h2>
+  </div>
+
+  <h3 class="section-title">سیستەمی سیباق</h3>
+
+  <div class="menu">
+    <button onclick="quickMatch()">
+      <span class="emoji">🏁</span>
+      QUICK MATCH
+    </button>
+
+    <button onclick="showPage('friends')">
+      <span class="emoji">👥</span>
+      INVITE FRIENDS
+    </button>
+
+    <button onclick="showPage('private')">
+      <span class="emoji">🔐</span>
+      PRIVATE ROOM
+    </button>
+
+    <button onclick="showPage('ranking')">
+      <span class="emoji">🏆</span>
+      LEADERBOARD
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>🏎️ تایبەتمەندی سیباق</h3>
+    <p style="margin-top:12px;color:#aaa;line-height:2">
+      • ٤ یاریزان لە هەر ژوورێک<br>
+      • سیباقی ئۆنلاین<br>
+      • سیستەمی خاڵ و پلەبەندی<br>
+      • بانگهێشتکردنی هاوڕێکان
+    </p>
+  </div>
+
+</section>
+
+<!-- WAITING ROOM -->
+<section id="room" class="hidden">
+
+  <button class="back" onclick="leaveRoom()">⬅ گەڕانەوە</button>
+
+  <h2 class="section-title">🏁 ژووری سیباق</h2>
+
+  <div class="card">
+    <p>کۆدی ژوور:</p>
+    <h2 id="roomCode" style="color:#e4bd5b;margin-top:10px">
+      ------
+    </h2>
+    <button class="action secondary" onclick="copyCode()">
+      COPY ROOM CODE
+    </button>
+  </div>
+
+  <h3 class="section-title">یاریزانان (٤)</h3>
+
+  <div id="players"></div>
+
+  <button class="action" id="readyBtn" onclick="toggleReady()">
+    ✓ ئامادەم
+  </button>
+
+  <div id="message"></div>
+
+  <button class="action secondary" onclick="invite()">
+    👥 بانگهێشتکردنی هاوڕێ
+  </button>
+
+</section>
+
+<!-- INVITE FRIENDS -->
+<section id="friends" class="hidden">
+
+  <button class="back" onclick="showPage('home')">⬅ گەڕانەوە</button>
+
+  <h2 class="section-title">👥 بانگهێشتکردنی هاوڕێکان</h2>
+
+  <div class="card">
+    <p>کۆدی ژووری هاوڕێکەت بنووسە:</p>
+    <input id="joinCode" placeholder="Room Code">
+    <button class="action" onclick="joinRoom()">
+      JOIN ROOM
+    </button>
+  </div>
+
+</section>
+
+<!-- PRIVATE ROOM -->
+<section id="private" class="hidden">
+
+  <button class="back" onclick="showPage('home')">⬅ گەڕانەوە</button>
+
+  <h2 class="section-title">🔐 ژووری تایبەت</h2>
+
+  <div class="card">
+    <p>ژوورێکی تایبەت دروست بکە بۆ هاوڕێکانت.</p>
+    <button class="action" onclick="createRoom()">
+      CREATE ROOM
+    </button>
+  </div>
+
+</section>
+
+<!-- RANKING -->
+<section id="ranking" class="hidden">
+
+  <button class="back" onclick="showPage('home')">⬅ گەڕانەوە</button>
+
+  <h2 class="section-title">🏆 پلەبەندی سیباق</h2>
+
+  <div class="card">
+    <div class="player">🥇 یەکەم <b>100 خاڵ</b></div>
+    <div class="player">🥈 دووەم <b>75 خاڵ</b></div>
+    <div class="player">🥉 سێیەم <b>50 خاڵ</b></div>
+    <div class="player">٤ەم <b>25 خاڵ</b></div>
+  </div>
+
+  <p style="color:#888;margin-top:12px;font-size:12px">
+    ئەم خاڵانە نموونەن؛ پلەبەندی ئۆنلاین دواتر بە سێرڤەر پەیوەست دەکرێت.
+  </p>
+
+</section>
+
+<!-- COUNTDOWN -->
+<section id="race" class="hidden">
+
+  <h2 class="section-title" style="text-align:center">
+    🏁 RACE START
+  </h2>
+
+  <div class="timer" id="timer">3</div>
+
+  <div id="raceMessage" style="text-align:center;color:#e4bd5b">
+    ئامادەبە!
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  KURDISTAN RACING © 2026
+  <br><br>
+  MADE FOR RACING FANS
+</footer>
+
+<script>
+
+const pageIds = [
+  "home",
+  "room",
+  "friends",
+  "private",
+  "ranking",
+  "race"
+];
+
+let players = [];
+let myReady = false;
+let currentRoom = "";
+let countdownInterval = null;
+
+function showPage(id) {
+  pageIds.forEach(page => {
+    document.getElementById(page).classList.add("hidden");
+  });
+
+  document.getElementById(id).classList.remove("hidden");
+}
+
+function makeCode() {
+  return Math.random().toString(36).substring(2,8).toUpperCase();
+}
+
+function createRoom() {
+  currentRoom = makeCode();
+
+  players = [
+    {name:"You",ready:false,host:true}
+  ];
+
+  myReady = false;
+
+  document.getElementById("roomCode").textContent = currentRoom;
+  document.getElementById("readyBtn").textContent = "✓ ئامادەم";
+  document.getElementById("message").textContent =
+    "ژوورەکە دروست کرا. چاوەڕێی هاوڕێکانت بکە.";
+
+  renderPlayers();
+  showPage("room");
+}
+
+function quickMatch() {
+  createRoom();
+
+  document.getElementById("message").textContent =
+    "گەڕان بۆ یاریزانی تر... ئەم وەشانە تەنها دیمۆیە.";
+}
+
+function renderPlayers() {
+  const box = document.getElementById("players");
+  box.innerHTML = "";
+
+  for(let i=0;i<4;i++) {
+    const player = players[i];
+
+    const div = document.createElement("div");
+    div.className = "player";
+
+    if(player) {
+      const name = document.createElement("b");
+      name.textContent = (i+1) + ". " + player.name;
+
+      const status = document.createElement("span");
+      status.className = "status";
+      status.textContent = player.ready ? "✓ READY" : "WAITING";
+
+      div.append(name,status);
+    } else {
+      div.textContent = (i+1) + ". چاوەڕوانی یاریزان...";
+      div.style.color = "#777";
+    }
+
+    box.appendChild(div);
+  }
+}
+
+function toggleReady() {
+  myReady = !myReady;
+
+  players[0].ready = myReady;
+
+  document.getElementById("readyBtn").textContent =
+    myReady ? "✕ CANCEL READY" : "✓ ئامادەم";
+
+  renderPlayers();
+
+  if(players.length < 4) {
+    document.getElementById("message").textContent =
+      "چاوەڕێی ٤ یاریزان بکە.";
+    return;
+  }
+
+  if(players.every(p => p.ready)) {
+    startCountdown();
+  }
+}
+
+function invite() {
+  const text = "Join my KURDISTAN RACING room: " + currentRoom;
+
+  if(navigator.share) {
+    navigator.share({
+      title:"KURDISTAN RACING",
+      text:text
+    }).catch(()=>{});
+  } else {
+    copyCode();
+  }
+}
+
+function copyCode() {
+  if(navigator.clipboard) {
+    navigator.clipboard.writeText(currentRoom)
+      .then(() => {
+        document.getElementById("message").textContent =
+          "کۆدی ژوور کۆپی کرا.";
+      })
+      .catch(() => {
+        alert("Room Code: " + currentRoom);
+      });
+  } else {
+    alert("Room Code: " + currentRoom);
+  }
+}
+
+function joinRoom() {
+  const code = document.getElementById("joinCode").value.trim().toUpperCase();
+
+  if(!code) {
+    alert("تکایە کۆدی ژوور بنووسە.");
+    return;
+  }
+
+  alert("ئەم دیمۆیە ناتوانێت بە ژووری مۆبایلێکی تر بپەیوەستێت. پێویستی بە سێرڤەری ئۆنلاین هەیە.");
+}
+
+function leaveRoom() {
+  players = [];
+  myReady = false;
+  currentRoom = "";
+  showPage("home");
+}
+
+function startCountdown() {
+  if(countdownInterval) return;
+
+  showPage("race");
+
+  let count = 3;
+
+  document.getElementById("timer").textContent = count;
+
+  countdownInterval = setInterval(() => {
+    count--;
+
+    if(count > 0) {
+      document.getElementById("timer").textContent = count;
+    } else {
+      clearInterval(countdownInterval);
+      countdownInterval = null;
+
+      document.getElementById("timer").textContent = "GO!";
+
+      document.getElementById("raceMessage").textContent =
+        "سیستەمی دەستپێکردنی سیباق ئامادەیە!";
+    }
+  },1000);
+}
+
+</script>
+
+</body>
+</html>
 
