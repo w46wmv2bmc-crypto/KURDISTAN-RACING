@@ -139,11 +139,15 @@ function closePanel(){
 document.getElementById('back').onclick=closePanel;
 
 document.getElementById('start').onclick=()=>{
- openPanel('دەستپێکردنی سیباق',`
- <p>ئامادەبە بۆ سیباق!</p>
- <button class="primary" onclick="openPanel('سیباق','<p>ئامادەکاری بۆ ژینگەی 3D لە هەنگاوی داهاتوودا.</p>')">دەستپێکردن</button>
+ openPanel('هەڵبژاردنی سیباق',`
+ <p>بەخێربێیت بۆ KURDISTAN RACING</p>
+ <button class="primary" onclick="openPanel('سیباقی تاکەکەسی', '<p>ئامادەکاری بۆ سیباقی تاکەکەسی</p><p>ئۆتۆمبێل: BLACK NISSAN ALTIMA</p>')">سیباقی تاکەکەسی</button>
+ <button onclick="openPanel('سیباقی ئۆنلاین','<p>گروپی ٤ یاریزان</p><p>سیستەمی ئۆنلاین لە هەنگاوی داهاتوودا زیاد دەکرێت.</p>')">سیباقی ئۆنلاین</button>
+ <button onclick="openPanel('گەڕانەوە','<p>بۆ گەڕانەوە دوگمەی گەڕانەوە بەکاربهێنە.</p>')">زانیاری سیباق</button>
  `);
 };
+
+
 
 document.getElementById('garage').onclick=()=>{
  openPanel('گەراج',`
