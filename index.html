@@ -169,13 +169,16 @@ document.getElementById('design').onclick=()=>{
  `);
 };
 
+
 document.getElementById('online').onclick=()=>{
  openPanel('یاری ئۆنلاین',`
- <p>گروپی ٤ یاریزان</p>
- <button class="primary">دروستکردنی ژووری تایبەت</button>
- <button>چوونە ژووری هاوڕێ</button>
+ <p>🏁 KURDISTAN RACING ONLINE</p>
+ <p>هەر ژوورێک ٤ یاریزان لەخۆ دەگرێت.</p>
+ <button class="primary" onclick="openPanel('دروستکردنی ژوور', '<p>ژووری تایبەت بۆ ٤ یاریزان</p><p>ئەم سیستەمە پێویستی بە سێرڤەری ئۆنلاین هەیە.</p>')">دروستکردنی ژووری تایبەت</button>
+ <button onclick="openPanel('چوونە ژووری هاوڕێ', '<p>بۆ پەیوەستبوون پێویستە کۆدی ژووری هاوڕێکەت بنووسیت.</p><input id=roomCode placeholder=کۆدی-ژوور style=padding:12px;width:100%;margin-top:12px>')">چوونە ژووری هاوڕێ</button>
  `);
 };
+
 
 document.getElementById('cars').onclick=()=>{
  openPanel('ئۆتۆمبێلەکان',`
