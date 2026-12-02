@@ -187,200 +187,279 @@ onerror="this.style.display='none'">
 
 </div>
 
+
 <script>
-const panel=document.getElementById('panel');
-const title=document.getElementById('panelTitle');
-const content=document.getElementById('panelContent');
+const panel = document.getElementById('panel');
+const title = document.getElementById('panelTitle');
+const content = document.getElementById('panelContent');
 
-function openPanel(name,html){
- title.textContent=name;
- content.innerHTML=html;
- panel.style.display='flex';
+let raceSetup = {
+  mode: '',
+  location: '',
+  weather: '',
+  type: ''
+};
+
+function openPanel(name, html) {
+  title.textContent = name;
+  content.innerHTML = html;
+  panel.style.display = 'flex';
 }
 
-function closePanel(){
- panel.style.display='none';
- content.innerHTML='';
+function closePanel() {
+  panel.style.display = 'none';
+  content.innerHTML = '';
 }
 
-document.getElementById('back').addEventListener('click',closePanel);
+document.getElementById('back').addEventListener('click', closePanel);
 
-/* دەستپێکردنی سیباق */
-document.getElementById('start').addEventListener('click',()=>{
- openPanel('دەستپێکردنی سیباق',`
- <p>بەخێربێیت بۆ KURDISTAN RACING</p>
- <button class="primary" data-action="solo">سیباقی تاکەکەسی</button>
- <button data-action="online">سیباقی ئۆنلاین</button>
- `);
+/* START RACE */
+document.getElementById('start').addEventListener('click', () => {
+  raceSetup = {mode:'', location:'', weather:'', type:''};
+
+  openPanel('دەستپێکردنی سیباق', `
+    <p>جۆری سیباقەکەت هەڵبژێرە</p>
+    <button class="primary" data-action="solo">سیباقی تاکەکەسی</button>
+    <button data-action="online">سیباقی ئۆنلاین</button>
+  `);
 });
 
+/* هەڵبژاردنی شوێن */
+function showLocations() {
+  openPanel('شوێنی سیباق', `
+    <p>کام شوێنت بۆ سیباق هەڵدەبژێریت؟</p>
+    <button class="primary" data-action="location" data-value="هەولێر">🏙️ شاری هەولێر</button>
+    <button data-action="location" data-value="دهۆک">🏙️ شاری دهۆک</button>
+    <button data-action="location" data-value="سلێمانی">🏙️ شاری سلێمانی</button>
+    <button data-action="location" data-value="ناوچە شاخاوییەکان">⛰️ ناوچە شاخاوییەکان</button>
+  `);
+}
+
+/* هەڵبژاردنی کەشوهەوا */
+function showWeather() {
+  openPanel('کەشوهەوا', `
+    <p>کەشوهەوای سیباقەکەت دیاری بکە</p>
+    <button class="primary" data-action="weather" data-value="ڕۆژ">☀️ ڕۆژ</button>
+    <button data-action="weather" data-value="شەو">🌙 شەو</button>
+    <button data-action="weather" data-value="باران">🌧️ باران</button>
+  `);
+}
+
+/* جۆری سیباق */
+function showRaceTypes() {
+  openPanel('جۆری سیباق', `
+    <p>جۆری ملمـلانێکەت هەڵبژێرە</p>
+    <button class="primary" data-action="type" data-value="سیباقی خێرایی">🏁 سیباقی خێرایی</button>
+    <button data-action="type" data-value="سیباقی درێژ">🛣️ سیباقی درێژ</button>
+    <button data-action="type" data-value="سیباقی شاخاوی">⛰️ سیباقی شاخاوی</button>
+  `);
+}
+
+/* پێداچوونەوەی سیباق */
+function showRaceSummary() {
+  openPanel('ئامادەی سیباق', `
+    <p>شوێن: ${raceSetup.location}</p>
+    <p>کەشوهەوا: ${raceSetup.weather}</p>
+    <p>جۆری سیباق: ${raceSetup.type}</p>
+    <p>ئۆتۆمبێل: BLACK NISSAN ALTIMA</p>
+    <button class="primary" data-action="startRace">🏁 دەستپێکردنی سیباق</button>
+    <button data-action="changeLocation">گۆڕینی شوێن</button>
+  `);
+}
+
 /* گەراج */
-document.getElementById('garage').addEventListener('click',()=>{
- openPanel('گەراجی ئۆتۆمبێل',`
- <p>ئۆتۆمبێلی یەکەمی تۆ</p>
- <h2>BLACK NISSAN ALTIMA</h2>
- <p>Gold Wheels</p>
- <p>ئۆتۆمبێلی خۆڕایی</p>
- <button class="primary" data-action="car">بینینی ئۆتۆمبێل</button>
- `);
+document.getElementById('garage').addEventListener('click', () => {
+  openPanel('گەراجی ئۆتۆمبێل', `
+    <p>ئۆتۆمبێلی یەکەمی تۆ</p>
+    <h2>BLACK NISSAN ALTIMA</h2>
+    <p>Gold Wheels</p>
+    <p>ئۆتۆمبێلی خۆڕایی</p>
+    <button class="primary" data-action="car">بینینی ئۆتۆمبێل</button>
+  `);
 });
 
 /* چاککردنەوە */
-document.getElementById('repair').addEventListener('click',()=>{
- openPanel('چاککردنەوە',`
- <p>وەرە بۆ کارگەی چاککردنەوە</p>
- <button class="primary" data-action="engine">چاککردنەوەی بزوێنەر</button>
- <button data-action="wheels">چاککردنەوەی تایەکان</button>
- <button data-action="body">چاککردنەوەی جەستەی ئۆتۆمبێل</button>
- `);
+document.getElementById('repair').addEventListener('click', () => {
+  openPanel('چاککردنەوە', `
+    <p>وەرە بۆ کارگەی چاککردنەوە</p>
+    <button class="primary" data-action="engine">چاککردنەوەی بزوێنەر</button>
+    <button data-action="wheels">چاککردنەوەی تایەکان</button>
+    <button data-action="body">چاککردنەوەی جەستەی ئۆتۆمبێل</button>
+  `);
 });
 
 /* دیزاین */
-document.getElementById('design').addEventListener('click',()=>{
- openPanel('دیزاین و جوانکاری',`
- <p>ئۆتۆمبێلەکەت بە دڵی خۆت جوان بکە</p>
- <button class="primary" data-action="colors">ڕەنگی ئۆتۆمبێل</button>
- <button data-action="wheels">ویل و تایە</button>
- <button data-action="decals">نیشان و دیزاین</button>
- `);
+document.getElementById('design').addEventListener('click', () => {
+  openPanel('دیزاین و جوانکاری', `
+    <p>ئۆتۆمبێلەکەت بە دڵی خۆت جوان بکە</p>
+    <button class="primary" data-action="colors">ڕەنگی ئۆتۆمبێل</button>
+    <button data-action="wheels">ویل و تایە</button>
+    <button data-action="decals">نیشان و دیزاین</button>
+  `);
 });
 
 /* ئۆنلاین */
-document.getElementById('online').addEventListener('click',()=>{
- openPanel('KURDISTAN RACING ONLINE',`
- <p>گروپی ٤ یاریزان</p>
- <button class="primary" data-action="createRoom">دروستکردنی ژووری تایبەت</button>
- <button data-action="joinRoom">چوونە ژووری هاوڕێ</button>
- `);
+document.getElementById('online').addEventListener('click', () => {
+  openPanel('KURDISTAN RACING ONLINE', `
+    <p>گروپی ٤ یاریزان</p>
+    <button class="primary" data-action="createRoom">دروستکردنی ژووری تایبەت</button>
+    <button data-action="joinRoom">چوونە ژووری هاوڕێ</button>
+  `);
 });
 
 /* ئۆتۆمبێلەکان */
-document.getElementById('cars').addEventListener('click',()=>{
- openPanel('ئۆتۆمبێلەکان',`
- <p>لیستی ئۆتۆمبێلەکانی KURDISTAN RACING</p>
- <p>BLACK NISSAN ALTIMA - FREE</p>
- <p>ئۆتۆمبێلەکانی تر لە وەشانەکانی داهاتوودا زیاد دەکرێن.</p>
- `);
+document.getElementById('cars').addEventListener('click', () => {
+  openPanel('ئۆتۆمبێلەکان', `
+    <p>لیستی ئۆتۆمبێلەکانی KURDISTAN RACING</p>
+    <p>BLACK NISSAN ALTIMA - FREE</p>
+    <p>ئۆتۆمبێلەکانی تر لە وەشانەکانی داهاتوودا زیاد دەکرێن.</p>
+  `);
 });
 
 /* عەشیرەتەکان */
-document.getElementById('clans').addEventListener('click',()=>{
- openPanel('دیزاینی عەشیرەتەکان',`
- <p>دیزاینی تایبەت و نیشانی عەشیرەتە کوردییەکان</p>
- <p>Surchi - Harki - Khaylani</p>
- <p>Barzani - Zirari - Gerdi</p>
- `);
+document.getElementById('clans').addEventListener('click', () => {
+  openPanel('دیزاینی عەشیرەتەکان', `
+    <p>دیزاینی تایبەت و نیشانی عەشیرەتە کوردییەکان</p>
+    <p>Surchi - Harki - Khaylani</p>
+    <p>Barzani - Zirari - Gerdi</p>
+  `);
 });
 
 /* جیهان و قیبلە */
-document.getElementById('world').addEventListener('click',()=>{
- openPanel('جیهان و قیبلەنما',`
- <p>KURDISTAN RACING</p>
- <button class="primary" data-action="qibla">🕋 قیبلەنما</button>
- <button data-action="racePlaces">شوێنەکانی سیباق</button>
- `);
+document.getElementById('world').addEventListener('click', () => {
+  openPanel('جیهان و قیبلەنما', `
+    <p>KURDISTAN RACING</p>
+    <button class="primary" data-action="qibla">🕋 قیبلەنما</button>
+    <button data-action="racePlaces">شوێنەکانی سیباق</button>
+  `);
 });
 
 /* ڕیزبەندی */
-document.getElementById('rank').addEventListener('click',()=>{
- openPanel('ڕیزبەندی یاریزانان',`
- <p>خشتەی ڕیزبەندی یاریزانان</p>
- <p>ئەم سیستەمە لە وەشانی داهاتوودا زیاد دەکرێت.</p>
- `);
+document.getElementById('rank').addEventListener('click', () => {
+  openPanel('ڕیزبەندی یاریزانان', `
+    <p>خشتەی ڕیزبەندی یاریزانان</p>
+    <p>ئەم سیستەمە لە وەشانی داهاتوودا زیاد دەکرێت.</p>
+  `);
 });
 
 /* ڕێکخستن */
-document.getElementById('settings').addEventListener('click',()=>{
- openPanel('ڕێکخستن',`
- <p>زمان: کوردی / عەرەبی / ئینگلیزی</p>
- <p>شێوازی دەنگ و گرافیک</p>
- `);
+document.getElementById('settings').addEventListener('click', () => {
+  openPanel('ڕێکخستن', `
+    <p>زمان: کوردی / عەرەبی / ئینگلیزی</p>
+    <p>شێوازی دەنگ و گرافیک</p>
+  `);
 });
 
-/* کردارەکانی ناو پەنجەرەکان */
-content.addEventListener('click',(event)=>{
- const button=event.target.closest('button[data-action]');
- if(!button)return;
+/* کردارەکانی دوگمەکان */
+content.addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
 
- const action=button.dataset.action;
+  const action = button.dataset.action;
+  const value = button.dataset.value;
 
- switch(action){
+  switch(action) {
 
- case 'solo':
- openPanel('سیباقی تاکەکەسی',`
- <p>ئامادەبە بۆ سیباق!</p>
- <p>ئۆتۆمبێل: BLACK NISSAN ALTIMA</p>
- <p>ژینگەی 3D لە هەنگاوی Unity دروست دەکرێت.</p>
- `);
- break;
+    case 'solo':
+      raceSetup.mode = 'تاکەکەسی';
+      showLocations();
+      break;
 
- case 'online':
- openPanel('سیباقی ئۆنلاین',`
- <p>گروپی ٤ یاریزان</p>
- <p>پێویستی بە سێرڤەری ئۆنلاین هەیە.</p>
- `);
- break;
+    case 'location':
+      raceSetup.location = value;
+      showWeather();
+      break;
 
- case 'createRoom':
- openPanel('دروستکردنی ژوور',`
- <p>ژووری تایبەت بۆ ٤ یاریزان</p>
- <p>سیستەمی پەیوەندی ئۆنلاین لە هەنگاوی سێرڤەر زیاد دەکرێت.</p>
- `);
- break;
+    case 'weather':
+      raceSetup.weather = value;
+      showRaceTypes();
+      break;
 
- case 'joinRoom':
- openPanel('چوونە ژووری هاوڕێ',`
- <p>کۆدی ژووری هاوڕێکەت بنووسە</p>
- <input id="roomCode" placeholder="کۆدی ژوور">
- <button class="primary" data-action="submitRoom">پەیوەستبوون</button>
- `);
- break;
+    case 'type':
+      raceSetup.type = value;
+      showRaceSummary();
+      break;
 
- case 'submitRoom':
- openPanel('ژووری هاوڕێ',`
- <p>پەیوەندی ئۆنلاین هێشتا چالاک نەکراوە.</p>
- `);
- break;
+    case 'changeLocation':
+      showLocations();
+      break;
 
- case 'car':
- openPanel('NISSAN ALTIMA',`
- <p>BLACK NISSAN ALTIMA</p>
- <p>Gold Wheels</p>
- <p>ئۆتۆمبێلی یەکەمی خۆڕایی تۆ</p>
- `);
- break;
+    case 'startRace':
+      openPanel('سیباق', `
+        <p>هەڵبژاردنەکانت پاشەکەوت کراون.</p>
+        <p>شوێن: ${raceSetup.location}</p>
+        <p>کەشوهەوا: ${raceSetup.weather}</p>
+        <p>جۆری سیباق: ${raceSetup.type}</p>
+        <p>🏁 مۆدێلی سیباق هەڵبژێردرا.</p>
+        <p>تێبینی: سیباقی 3D هێشتا پێویستی بە دروستکردنی لە Unity هەیە.</p>
+      `);
+      break;
 
- case 'engine':
- case 'wheels':
- case 'body':
- openPanel('چاککردنەوە',`
- <p>ئەم خزمەتگوزارییە لە سیستەمی کارگەدا زیاد دەکرێت.</p>
- `);
- break;
+    case 'online':
+      openPanel('سیباقی ئۆنلاین', `
+        <p>گروپی ٤ یاریزان</p>
+        <p>ئەم بەشە پێویستی بە سێرڤەر و سیستەمی ئۆنلاین هەیە.</p>
+      `);
+      break;
 
- case 'colors':
- case 'decals':
- openPanel('دیزاین و جوانکاری',`
- <p>ئەم تایبەتمەندییە لە بەشی گەراجدا زیاد دەکرێت.</p>
- `);
- break;
+    case 'createRoom':
+      openPanel('دروستکردنی ژوور', `
+        <p>ژووری تایبەت بۆ ٤ یاریزان</p>
+        <p>سیستەمی ئۆنلاین لە هەنگاوی سێرڤەر زیاد دەکرێت.</p>
+      `);
+      break;
 
- case 'qibla':
- openPanel('قیبلەنما',`
- <p>🕋 ئاراستەی قیبڵە</p>
- <p>بۆ دیاریکردنی ئاراستەی ڕاستەقینە، GPS و هەژمارکردنی ئاراستە پێویستە.</p>
- <p>ئەم بەشە هێشتا تەواو نەکراوە.</p>
- `);
- break;
+    case 'joinRoom':
+      openPanel('چوونە ژووری هاوڕێ', `
+        <p>کۆدی ژووری هاوڕێکەت بنووسە</p>
+        <input id="roomCode" placeholder="کۆدی ژوور">
+        <button class="primary" data-action="submitRoom">پەیوەستبوون</button>
+      `);
+      break;
 
- case 'racePlaces':
- openPanel('شوێنەکانی سیباق',`
- <p>شوێنەکانی سیباقی کوردستان و جیهان لە داهاتوودا زیاد دەکرێن.</p>
- `);
- break;
- }
+    case 'submitRoom':
+      openPanel('ژووری هاوڕێ', `
+        <p>پەیوەندی ئۆنلاین هێشتا چالاک نەکراوە.</p>
+      `);
+      break;
+
+    case 'car':
+      openPanel('NISSAN ALTIMA', `
+        <p>BLACK NISSAN ALTIMA</p>
+        <p>Gold Wheels</p>
+        <p>ئۆتۆمبێلی یەکەمی خۆڕایی تۆ</p>
+      `);
+      break;
+
+    case 'engine':
+    case 'wheels':
+    case 'body':
+      openPanel('چاککردنەوە', `
+        <p>ئەم خزمەتگوزارییە لە سیستەمی کارگەدا زیاد دەکرێت.</p>
+      `);
+      break;
+
+    case 'colors':
+    case 'decals':
+      openPanel('دیزاین و جوانکاری', `
+        <p>ئەم تایبەتمەندییە لە بەشی گەراجدا زیاد دەکرێت.</p>
+      `);
+      break;
+
+    case 'qibla':
+      openPanel('قیبلەنما', `
+        <p>🕋 ئاراستەی قیبڵە</p>
+        <p>بۆ دیاریکردنی ئاراستەی ڕاستەقینە GPS و هەژمارکردنی ئاراستە پێویستە.</p>
+        <p>ئەم بەشە هێشتا تەواو نەکراوە.</p>
+      `);
+      break;
+
+    case 'racePlaces':
+      showLocations();
+      break;
+  }
 });
-
 </script>
+
 </body>
 </html>
