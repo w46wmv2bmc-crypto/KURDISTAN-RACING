@@ -1,1 +1,33 @@
 
+using UnityEngine;
+using System.Collections.Generic;
+
+public class RaceRoom : MonoBehaviour
+{
+    public const int MaxPlayers = 4;
+
+    private readonly List<string> players = new();
+
+    public bool JoinRoom(string playerId)
+    {
+        if (players.Contains(playerId))
+            return false;
+
+        if (players.Count >= MaxPlayers)
+            return false;
+
+        players.Add(playerId);
+        return true;
+    }
+
+    public bool IsFull()
+    {
+        return players.Count == MaxPlayers;
+    }
+
+    public void LeaveRoom(string playerId)
+    {
+        players.Remove(playerId);
+    }
+}
+
